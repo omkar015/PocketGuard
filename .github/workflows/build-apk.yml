@@ -1,0 +1,1277 @@
+name: Build PocketGuard APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate PocketGuard project files
+        run: |
+          mkdir -p app/src/main/java/com/example/pocketguard
+          mkdir -p app/src/main/res/layout
+
+          cat << 'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          rootProject.name = "PocketGuard"
+          include(":app")
+          EOF
+
+          cat << 'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.example.pocketguard"
+              compileSdk = 35
+
+              defaultConfig {
+                  applicationId = "com.example.pocketguard"
+                  minSdk = 21
+                  targetSdk = 35
+                  versionCode = 2
+                  versionName = "1.1"
+              }
+
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.15.0")
+              implementation("androidx.activity:activity-ktx:1.9.3")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("com.google.android.material:material:1.12.0")
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+              <application
+                  android:allowBackup="true"
+                  android:icon="@android:drawable/ic_lock_idle_lock"
+                  android:label="PocketGuard"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+
+                  <service
+                      android:name=".PocketGuardService"
+                      android:exported="false"
+                      android:foregroundServiceType="specialUse">
+                      <property
+                          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                          android:value="Monitors the proximity sensor to turn off the screen in pocket while keeping background tasks running." />
+                  </service>
+
+                  <receiver
+                      android:name=".BootReceiver"
+                      android:enabled="true"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
+                          <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                      </intent-filter>
+                  </receiver>
+
+                  <service
+                      android:name=".PocketTileService"
+                      android:exported="true"
+                      android:icon="@android:drawable/ic_lock_idle_lock"
+                      android:label="Pocket Mode"
+                      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+                      <intent-filter>
+                          <action android:name="android.service.quicksettings.action.QS_TILE" />
+                      </intent-filter>
+                  </service>
+
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/example/pocketguard/PocketPrefs.kt
+          package com.example.pocketguard
+
+          import android.content.Context
+
+          object PocketPrefs {
+              private const val PREF_NAME = "pocket_guard_prefs"
+              private const val KEY_MODE = "screen_off_mode"
+              private const val KEY_KEEP_CPU = "keep_cpu_awake"
+              private const val KEY_DELAY_MS = "screen_off_delay_ms"
+              private const val KEY_AUTO_START = "auto_start_on_boot"
+
+              const val MODE_AUTO = 0
+              const val MODE_HARDWARE = 1
+              const val MODE_OVERLAY = 2
+
+              private fun prefs(context: Context) =
+                  context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+
+              fun getMode(context: Context): Int =
+                  prefs(context).getInt(KEY_MODE, MODE_AUTO)
+
+              fun setMode(context: Context, mode: Int) {
+                  prefs(context).edit().putInt(KEY_MODE, mode).apply()
+              }
+
+              fun isKeepCpuAwake(context: Context): Boolean =
+                  prefs(context).getBoolean(KEY_KEEP_CPU, true)
+
+              fun setKeepCpuAwake(context: Context, enabled: Boolean) {
+                  prefs(context).edit().putBoolean(KEY_KEEP_CPU, enabled).apply()
+              }
+
+              fun getDelayMs(context: Context): Long =
+                  prefs(context).getLong(KEY_DELAY_MS, 500L)
+
+              fun setDelayMs(context: Context, delayMs: Long) {
+                  prefs(context).edit().putLong(KEY_DELAY_MS, delayMs.coerceIn(0L, 5000L)).apply()
+              }
+
+              fun isAutoStartEnabled(context: Context): Boolean =
+                  prefs(context).getBoolean(KEY_AUTO_START, false)
+
+              fun setAutoStartEnabled(context: Context, enabled: Boolean) {
+                  prefs(context).edit().putBoolean(KEY_AUTO_START, enabled).apply()
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/example/pocketguard/BootReceiver.kt
+          package com.example.pocketguard
+
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.BroadcastReceiver
+          import android.content.Context
+          import android.content.Intent
+          import android.os.Build
+          import androidx.core.app.NotificationCompat
+
+          class BootReceiver : BroadcastReceiver() {
+
+              override fun onReceive(context: Context, intent: Intent) {
+                  val action = intent.action ?: return
+                  if (action != Intent.ACTION_BOOT_COMPLETED &&
+                      action != Intent.ACTION_MY_PACKAGE_REPLACED
+                  ) {
+                      return
+                  }
+
+                  if (!PocketPrefs.isAutoStartEnabled(context)) return
+
+                  try {
+                      PocketGuardService.start(context)
+                  } catch (_: Exception) {
+                      showResumeNotification(context)
+                  }
+              }
+
+              private fun showResumeNotification(context: Context) {
+                  val channelId = "pocket_guard_channel"
+                  val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val channel = NotificationChannel(
+                          channelId,
+                          "Pocket Mode Active",
+                          NotificationManager.IMPORTANCE_LOW
+                      )
+                      nm.createNotificationChannel(channel)
+                  }
+
+                  val immutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      PendingIntent.FLAG_IMMUTABLE
+                  } else {
+                      0
+                  }
+
+                  val openAppIntent = PendingIntent.getActivity(
+                      context,
+                      2,
+                      Intent(context, MainActivity::class.java),
+                      PendingIntent.FLAG_UPDATE_CURRENT or immutableFlag
+                  )
+
+                  val notification = NotificationCompat.Builder(context, channelId)
+                      .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                      .setContentTitle("Resume PocketGuard")
+                      .setContentText("Tap to re-enable Pocket Mode after reboot.")
+                      .setAutoCancel(true)
+                      .setContentIntent(openAppIntent)
+                      .build()
+
+                  try {
+                      nm.notify(1002, notification)
+                  } catch (_: SecurityException) {
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/example/pocketguard/PocketGuardService.kt
+          package com.example.pocketguard
+
+          import android.annotation.SuppressLint
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.app.Service
+          import android.content.ComponentName
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.ServiceInfo
+          import android.graphics.Color
+          import android.graphics.PixelFormat
+          import android.hardware.Sensor
+          import android.hardware.SensorEvent
+          import android.hardware.SensorEventListener
+          import android.hardware.SensorManager
+          import android.os.Build
+          import android.os.Handler
+          import android.os.IBinder
+          import android.os.Looper
+          import android.os.PowerManager
+          import android.provider.Settings
+          import android.service.quicksettings.TileService
+          import android.view.Gravity
+          import android.view.MotionEvent
+          import android.view.View
+          import android.view.WindowManager
+          import android.widget.FrameLayout
+          import android.widget.Toast
+          import androidx.core.app.NotificationCompat
+          import androidx.core.app.ServiceCompat
+          import androidx.core.content.ContextCompat
+          import java.util.Locale
+          import java.util.concurrent.CopyOnWriteArraySet
+          import kotlin.math.min
+
+          class PocketGuardService : Service(), SensorEventListener {
+
+              companion object {
+                  const val ACTION_START = "com.example.pocketguard.ACTION_START"
+                  const val ACTION_STOP = "com.example.pocketguard.ACTION_STOP"
+                  const val ACTION_TOGGLE = "com.example.pocketguard.ACTION_TOGGLE"
+
+                  private const val CHANNEL_ID = "pocket_guard_channel"
+                  private const val NOTIFICATION_ID = 1001
+
+                  @Volatile
+                  var isRunning: Boolean = false
+                      private set
+
+                  private val stateListeners = CopyOnWriteArraySet<(Boolean) -> Unit>()
+
+                  fun addStateListener(listener: (Boolean) -> Unit) {
+                      stateListeners.add(listener)
+                      listener(isRunning)
+                  }
+
+                  fun removeStateListener(listener: (Boolean) -> Unit) {
+                      stateListeners.remove(listener)
+                  }
+
+                  private fun notifyStateChanged(context: Context, running: Boolean) {
+                      isRunning = running
+                      stateListeners.forEach { it(running) }
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                          try {
+                              TileService.requestListeningState(
+                                  context,
+                                  ComponentName(context, PocketTileService::class.java)
+                              )
+                          } catch (_: Exception) {
+                          }
+                      }
+                  }
+
+                  fun start(context: Context) {
+                      val intent = Intent(context, PocketGuardService::class.java).apply {
+                          action = ACTION_START
+                      }
+                      ContextCompat.startForegroundService(context, intent)
+                  }
+
+                  fun stop(context: Context) {
+                      val intent = Intent(context, PocketGuardService::class.java).apply {
+                          action = ACTION_STOP
+                      }
+                      context.startService(intent)
+                  }
+
+                  fun toggle(context: Context) {
+                      if (isRunning) stop(context) else start(context)
+                  }
+
+                  fun isHardwareProximitySupported(context: Context): Boolean {
+                      val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                      return pm.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)
+                  }
+
+                  fun canDrawOverlays(context: Context): Boolean {
+                      return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
+                  }
+              }
+
+              private lateinit var powerManager: PowerManager
+              private lateinit var sensorManager: SensorManager
+              private var windowManager: WindowManager? = null
+
+              private var proximityWakeLock: PowerManager.WakeLock? = null
+              private var cpuWakeLock: PowerManager.WakeLock? = null
+              private var proximitySensor: Sensor? = null
+
+              private var overlayView: View? = null
+              private var isOverlayShown = false
+
+              private var usingHardwareEngine = true
+              private var delayMs: Long = 500L
+              private var lastIsNear: Boolean? = null
+
+              private val mainHandler = Handler(Looper.getMainLooper())
+              private val triggerScreenOffRunnable = Runnable { activateScreenOff() }
+
+              private var tapCount = 0
+              private var lastTapTime = 0L
+
+              override fun onCreate() {
+                  super.onCreate()
+                  powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+                  sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+                  windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                  proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
+                  createNotificationChannel()
+              }
+
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  when (intent?.action) {
+                      ACTION_STOP -> {
+                          stopSelf()
+                          return START_NOT_STICKY
+                      }
+                      ACTION_TOGGLE -> {
+                          if (isRunning) {
+                              stopSelf()
+                              return START_NOT_STICKY
+                          }
+                      }
+                  }
+
+                  delayMs = PocketPrefs.getDelayMs(this)
+                  startForegroundCompat()
+                  stopEngines()
+                  startSelectedEngine()
+                  notifyStateChanged(this, true)
+
+                  return START_STICKY
+              }
+
+              override fun onDestroy() {
+                  stopEngines()
+                  notifyStateChanged(this, false)
+                  super.onDestroy()
+              }
+
+              override fun onBind(intent: Intent?): IBinder? = null
+
+              private fun startForegroundCompat() {
+                  val notification = buildNotification()
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                      ServiceCompat.startForeground(
+                          this,
+                          NOTIFICATION_ID,
+                          notification,
+                          ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                      )
+                  } else {
+                      startForeground(NOTIFICATION_ID, notification)
+                  }
+              }
+
+              @SuppressLint("WakelockTimeout")
+              private fun startSelectedEngine() {
+                  if (PocketPrefs.isKeepCpuAwake(this)) {
+                      cpuWakeLock = powerManager.newWakeLock(
+                          PowerManager.PARTIAL_WAKE_LOCK,
+                          "PocketGuard::CpuKeepAlive"
+                      ).apply {
+                          setReferenceCounted(false)
+                          acquire()
+                      }
+                  }
+
+                  val mode = PocketPrefs.getMode(this)
+                  val hardwareSupported = isHardwareProximitySupported(this)
+                  usingHardwareEngine = when (mode) {
+                      PocketPrefs.MODE_HARDWARE -> hardwareSupported
+                      PocketPrefs.MODE_OVERLAY -> false
+                      else -> hardwareSupported
+                  }
+
+                  if (usingHardwareEngine && delayMs == 0L) {
+                      acquireHardwareProximityLock()
+                  } else {
+                      startSensorMonitoring()
+                  }
+              }
+
+              @SuppressLint("WakelockTimeout")
+              private fun acquireHardwareProximityLock() {
+                  try {
+                      if (proximityWakeLock == null) {
+                          proximityWakeLock = powerManager.newWakeLock(
+                              PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK,
+                              "PocketGuard::ProximityScreenOff"
+                          ).apply {
+                              setReferenceCounted(false)
+                          }
+                      }
+                      if (proximityWakeLock?.isHeld == false) {
+                          proximityWakeLock?.acquire()
+                      }
+                  } catch (_: Exception) {
+                      usingHardwareEngine = false
+                      showBlackOverlay()
+                  }
+              }
+
+              private fun releaseHardwareProximityLock() {
+                  proximityWakeLock?.let {
+                      if (it.isHeld) it.release()
+                  }
+              }
+
+              private fun startSensorMonitoring() {
+                  val sensor = proximitySensor
+                  if (sensor == null) {
+                      if (usingHardwareEngine) {
+                          acquireHardwareProximityLock()
+                      } else {
+                          Toast.makeText(this, "No proximity sensor detected on this device.", Toast.LENGTH_LONG).show()
+                          stopSelf()
+                      }
+                      return
+                  }
+
+                  if (!usingHardwareEngine && !canDrawOverlays(this)) {
+                      Toast.makeText(
+                          this,
+                          "Grant 'Display over other apps' permission in PocketGuard for Overlay Mode.",
+                          Toast.LENGTH_LONG
+                      ).show()
+                      stopSelf()
+                      return
+                  }
+
+                  lastIsNear = null
+                  sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+              }
+
+              private fun activateScreenOff() {
+                  if (lastIsNear != true) return
+                  if (usingHardwareEngine) {
+                      acquireHardwareProximityLock()
+                  } else {
+                      showBlackOverlay()
+                  }
+              }
+
+              private fun deactivateScreenOff() {
+                  releaseHardwareProximityLock()
+                  hideBlackOverlay()
+              }
+
+              private fun stopEngines() {
+                  mainHandler.removeCallbacks(triggerScreenOffRunnable)
+                  sensorManager.unregisterListener(this)
+                  lastIsNear = null
+                  deactivateScreenOff()
+                  proximityWakeLock = null
+
+                  cpuWakeLock?.let {
+                      if (it.isHeld) it.release()
+                  }
+                  cpuWakeLock = null
+              }
+
+              override fun onSensorChanged(event: SensorEvent) {
+                  if (event.sensor.type != Sensor.TYPE_PROXIMITY) return
+
+                  val distance = event.values[0]
+                  val nearThreshold = min(event.sensor.maximumRange, 3f)
+                  val isNear = distance < nearThreshold
+
+                  if (isNear == lastIsNear) return
+                  lastIsNear = isNear
+
+                  mainHandler.removeCallbacks(triggerScreenOffRunnable)
+                  if (isNear) {
+                      if (delayMs == 0L) {
+                          activateScreenOff()
+                      } else {
+                          mainHandler.postDelayed(triggerScreenOffRunnable, delayMs)
+                      }
+                  } else {
+                      deactivateScreenOff()
+                  }
+              }
+
+              override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+              @SuppressLint("ClickableViewAccessibility")
+              private fun showBlackOverlay() {
+                  if (isOverlayShown || !canDrawOverlays(this)) return
+
+                  val layoutType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                  } else {
+                      @Suppress("DEPRECATION")
+                      WindowManager.LayoutParams.TYPE_PHONE
+                  }
+
+                  val params = WindowManager.LayoutParams(
+                      WindowManager.LayoutParams.MATCH_PARENT,
+                      WindowManager.LayoutParams.MATCH_PARENT,
+                      layoutType,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                          WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                          WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                          WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                      PixelFormat.OPAQUE
+                  ).apply {
+                      gravity = Gravity.CENTER
+                      screenBrightness = 0.01f
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                          layoutInDisplayCutoutMode =
+                              WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                      }
+                  }
+
+                  val blackView = FrameLayout(this).apply {
+                      setBackgroundColor(Color.BLACK)
+                      setOnTouchListener { _, event ->
+                          if (event.action == MotionEvent.ACTION_DOWN) {
+                              val now = System.currentTimeMillis()
+                              if (now - lastTapTime < 450L) {
+                                  tapCount++
+                                  if (tapCount >= 3) {
+                                      tapCount = 0
+                                      hideBlackOverlay()
+                                  }
+                              } else {
+                                  tapCount = 1
+                              }
+                              lastTapTime = now
+                          }
+                          true
+                      }
+                  }
+
+                  try {
+                      windowManager?.addView(blackView, params)
+                      overlayView = blackView
+                      isOverlayShown = true
+                  } catch (_: Exception) {
+                  }
+              }
+
+              private fun hideBlackOverlay() {
+                  if (!isOverlayShown) return
+                  try {
+                      overlayView?.let { windowManager?.removeViewImmediate(it) }
+                  } catch (_: Exception) {
+                  } finally {
+                      overlayView = null
+                      isOverlayShown = false
+                  }
+              }
+
+              private fun createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val channel = NotificationChannel(
+                          CHANNEL_ID,
+                          "Pocket Mode Active",
+                          NotificationManager.IMPORTANCE_LOW
+                      ).apply {
+                          description = "Shows when PocketGuard is monitoring the proximity sensor."
+                          setShowBadge(false)
+                      }
+                      val nm = getSystemService(NotificationManager::class.java)
+                      nm.createNotificationChannel(channel)
+                  }
+              }
+
+              private fun buildNotification(): Notification {
+                  val immutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      PendingIntent.FLAG_IMMUTABLE
+                  } else {
+                      0
+                  }
+
+                  val openAppIntent = PendingIntent.getActivity(
+                      this,
+                      0,
+                      Intent(this, MainActivity::class.java),
+                      PendingIntent.FLAG_UPDATE_CURRENT or immutableFlag
+                  )
+
+                  val stopIntent = PendingIntent.getService(
+                      this,
+                      1,
+                      Intent(this, PocketGuardService::class.java).apply { action = ACTION_STOP },
+                      PendingIntent.FLAG_UPDATE_CURRENT or immutableFlag
+                  )
+
+                  val delayLabel = if (delayMs == 0L) {
+                      "Instant"
+                  } else {
+                      String.format(Locale.US, "%.1fs delay", delayMs / 1000f)
+                  }
+
+                  return NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                      .setContentTitle("PocketGuard is ON ($delayLabel)")
+                      .setContentText("Screen turns off in pocket • Background tasks stay active")
+                      .setOngoing(true)
+                      .setContentIntent(openAppIntent)
+                      .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Turn Off", stopIntent)
+                      .build()
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/example/pocketguard/PocketTileService.kt
+          package com.example.pocketguard
+
+          import android.os.Build
+          import android.service.quicksettings.Tile
+          import android.service.quicksettings.TileService
+          import androidx.annotation.RequiresApi
+
+          @RequiresApi(Build.VERSION_CODES.N)
+          class PocketTileService : TileService() {
+
+              override fun onStartListening() {
+                  super.onStartListening()
+                  updateTile()
+              }
+
+              override fun onClick() {
+                  super.onClick()
+                  PocketGuardService.toggle(applicationContext)
+                  updateTile()
+              }
+
+              private fun updateTile() {
+                  val tile = qsTile ?: return
+                  val active = PocketGuardService.isRunning
+                  tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                  tile.label = "Pocket Mode"
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      tile.subtitle = if (active) "On" else "Off"
+                  }
+                  tile.updateTile()
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:fitsSystemWindows="true"
+              android:clipToPadding="false"
+              android:padding="20dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical">
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="PocketGuard"
+                      android:textSize="28sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="4dp"
+                      android:text="Turns off screen in pocket while keeping background tasks running."
+                      android:textSize="14sp"
+                      android:alpha="0.75" />
+
+                  <com.google.android.material.card.MaterialCardView
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="20dp"
+                      app:cardCornerRadius="16dp"
+                      app:contentPadding="20dp">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:gravity="center_vertical"
+                          android:orientation="horizontal">
+
+                          <LinearLayout
+                              android:layout_width="0dp"
+                              android:layout_height="wrap_content"
+                              android:layout_weight="1"
+                              android:orientation="vertical">
+
+                              <TextView
+                                  android:id="@+id/tvServiceStatus"
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:text="Pocket Mode: OFF"
+                                  android:textSize="18sp"
+                                  android:textStyle="bold" />
+
+                              <TextView
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginTop="2dp"
+                                  android:text="Tip: Add 'Pocket Mode' to Quick Settings"
+                                  android:textSize="12sp"
+                                  android:alpha="0.7" />
+                          </LinearLayout>
+
+                          <com.google.android.material.materialswitch.MaterialSwitch
+                              android:id="@+id/switchMaster"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" />
+                      </LinearLayout>
+                  </com.google.android.material.card.MaterialCardView>
+
+                  <com.google.android.material.card.MaterialCardView
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="16dp"
+                      app:cardCornerRadius="16dp"
+                      app:contentPadding="16dp">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical">
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="Live Sensor Test"
+                              android:textStyle="bold" />
+
+                          <TextView
+                              android:id="@+id/tvSensorTest"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="6dp"
+                              android:text="Cover the top of your phone to test proximity sensor..."
+                              android:textSize="14sp" />
+
+                          <TextView
+                              android:id="@+id/tvHardwareSupport"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="4dp"
+                              android:textSize="12sp"
+                              android:alpha="0.75" />
+                      </LinearLayout>
+                  </com.google.android.material.card.MaterialCardView>
+
+                  <com.google.android.material.card.MaterialCardView
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="16dp"
+                      app:cardCornerRadius="16dp"
+                      app:contentPadding="16dp">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical">
+
+                          <TextView
+                              android:id="@+id/tvDelayLabel"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="Screen-Off Delay: 0.5 sec"
+                              android:textStyle="bold" />
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="2dp"
+                              android:text="Prevents accidental screen-off when waving over the sensor."
+                              android:textSize="12sp"
+                              android:alpha="0.7" />
+
+                          <com.google.android.material.slider.Slider
+                              android:id="@+id/sliderDelay"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="4dp"
+                              android:stepSize="0.5"
+                              android:value="0.5"
+                              android:valueFrom="0.0"
+                              android:valueTo="5.0" />
+
+                          <com.google.android.material.materialswitch.MaterialSwitch
+                              android:id="@+id/switchAutoStart"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="8dp"
+                              android:text="Auto-start when phone restarts" />
+
+                          <com.google.android.material.materialswitch.MaterialSwitch
+                              android:id="@+id/switchKeepCpu"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="4dp"
+                              android:text="Keep CPU &amp; background tasks awake" />
+                      </LinearLayout>
+                  </com.google.android.material.card.MaterialCardView>
+
+                  <com.google.android.material.card.MaterialCardView
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="16dp"
+                      app:cardCornerRadius="16dp"
+                      app:contentPadding="16dp">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical">
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="Screen-Off Engine"
+                              android:textStyle="bold" />
+
+                          <RadioGroup
+                              android:id="@+id/radioModeGroup"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="8dp">
+
+                              <RadioButton
+                                  android:id="@+id/rbAuto"
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:text="Auto (Recommended — Best for your device)" />
+
+                              <RadioButton
+                                  android:id="@+id/rbHardware"
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:text="Hardware Screen-Off (True display off)" />
+
+                              <RadioButton
+                                  android:id="@+id/rbOverlay"
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:text="Universal Black Overlay (Works on virtual sensors)" />
+                          </RadioGroup>
+                      </LinearLayout>
+                  </com.google.android.material.card.MaterialCardView>
+
+                  <Button
+                      android:id="@+id/btnOverlayPermission"
+                      style="@style/Widget.Material3.Button.OutlinedButton"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="16dp"
+                      android:text="Grant Overlay Permission (For Fallback Mode)" />
+
+                  <Button
+                      android:id="@+id/btnBatteryOptimization"
+                      style="@style/Widget.Material3.Button.TonalButton"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:text="Disable Battery Restrictions (Recommended)" />
+
+              </LinearLayout>
+          </ScrollView>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/example/pocketguard/MainActivity.kt
+          package com.example.pocketguard
+
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.hardware.Sensor
+          import android.hardware.SensorEvent
+          import android.hardware.SensorEventListener
+          import android.hardware.SensorManager
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.os.PowerManager
+          import android.provider.Settings
+          import android.widget.Button
+          import android.widget.RadioGroup
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.ContextCompat
+          import com.google.android.material.materialswitch.MaterialSwitch
+          import com.google.android.material.slider.Slider
+          import java.util.Locale
+          import kotlin.math.min
+          import kotlin.math.roundToLong
+
+          class MainActivity : AppCompatActivity(), SensorEventListener {
+
+              private lateinit var tvServiceStatus: TextView
+              private lateinit var tvSensorTest: TextView
+              private lateinit var tvHardwareSupport: TextView
+              private lateinit var tvDelayLabel: TextView
+              private lateinit var sliderDelay: Slider
+              private lateinit var switchMaster: MaterialSwitch
+              private lateinit var switchAutoStart: MaterialSwitch
+              private lateinit var switchKeepCpu: MaterialSwitch
+              private lateinit var radioModeGroup: RadioGroup
+              private lateinit var btnOverlayPermission: Button
+              private lateinit var btnBatteryOptimization: Button
+
+              private lateinit var sensorManager: SensorManager
+              private var proximitySensor: Sensor? = null
+              private var updatingSwitchProgrammatically = false
+
+              private val notificationPermissionLauncher = registerForActivityResult(
+                  ActivityResultContracts.RequestPermission()
+              ) {
+                  startPocketServiceSafely()
+              }
+
+              private val serviceStateListener: (Boolean) -> Unit = { running ->
+                  runOnUiThread {
+                      updatingSwitchProgrammatically = true
+                      switchMaster.isChecked = running
+                      tvServiceStatus.text = if (running) "Pocket Mode: ON" else "Pocket Mode: OFF"
+                      updatingSwitchProgrammatically = false
+                  }
+              }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+
+                  tvServiceStatus = findViewById(R.id.tvServiceStatus)
+                  tvSensorTest = findViewById(R.id.tvSensorTest)
+                  tvHardwareSupport = findViewById(R.id.tvHardwareSupport)
+                  tvDelayLabel = findViewById(R.id.tvDelayLabel)
+                  sliderDelay = findViewById(R.id.sliderDelay)
+                  switchMaster = findViewById(R.id.switchMaster)
+                  switchAutoStart = findViewById(R.id.switchAutoStart)
+                  switchKeepCpu = findViewById(R.id.switchKeepCpu)
+                  radioModeGroup = findViewById(R.id.radioModeGroup)
+                  btnOverlayPermission = findViewById(R.id.btnOverlayPermission)
+                  btnBatteryOptimization = findViewById(R.id.btnBatteryOptimization)
+
+                  sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+                  proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
+
+                  setupDiagnostics()
+                  setupControls()
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  PocketGuardService.addStateListener(serviceStateListener)
+                  proximitySensor?.let {
+                      sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+                  }
+                  updatePermissionButtons()
+              }
+
+              override fun onPause() {
+                  super.onPause()
+                  PocketGuardService.removeStateListener(serviceStateListener)
+                  sensorManager.unregisterListener(this)
+              }
+
+              private fun setupDiagnostics() {
+                  val hwSupported = PocketGuardService.isHardwareProximitySupported(this)
+                  tvHardwareSupport.text = if (hwSupported) {
+                      "Hardware Proximity Screen-Off: Supported on this model"
+                  } else {
+                      "Hardware Proximity Screen-Off: Not supported — will use Black Overlay Mode"
+                  }
+
+                  if (proximitySensor == null) {
+                      tvSensorTest.text = "Warning: No proximity sensor reported by this phone."
+                  }
+              }
+
+              private fun setupControls() {
+                  when (PocketPrefs.getMode(this)) {
+                      PocketPrefs.MODE_HARDWARE -> radioModeGroup.check(R.id.rbHardware)
+                      PocketPrefs.MODE_OVERLAY -> radioModeGroup.check(R.id.rbOverlay)
+                      else -> radioModeGroup.check(R.id.rbAuto)
+                  }
+
+                  val rawSeconds = (PocketPrefs.getDelayMs(this) / 1000f).coerceIn(0f, 5f)
+                  val savedSeconds = ((rawSeconds * 2f).roundToLong() / 2f).coerceIn(0f, 5f)
+                  sliderDelay.value = savedSeconds
+                  updateDelayLabel(savedSeconds)
+
+                  switchAutoStart.isChecked = PocketPrefs.isAutoStartEnabled(this)
+                  switchKeepCpu.isChecked = PocketPrefs.isKeepCpuAwake(this)
+
+                  switchMaster.setOnCheckedChangeListener { _, isChecked ->
+                      if (updatingSwitchProgrammatically) return@setOnCheckedChangeListener
+                      if (isChecked) {
+                          requestPermissionsAndStart()
+                      } else {
+                          PocketGuardService.stop(this)
+                      }
+                  }
+
+                  sliderDelay.addOnChangeListener { _, value, _ ->
+                      updateDelayLabel(value)
+                  }
+
+                  sliderDelay.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+                      override fun onStartTrackingTouch(slider: Slider) = Unit
+
+                      override fun onStopTrackingTouch(slider: Slider) {
+                          val delayMs = (slider.value * 1000f).roundToLong()
+                          PocketPrefs.setDelayMs(this@MainActivity, delayMs)
+                          if (PocketGuardService.isRunning) {
+                              PocketGuardService.start(this@MainActivity)
+                          }
+                      }
+                  })
+
+                  switchAutoStart.setOnCheckedChangeListener { _, isChecked ->
+                      PocketPrefs.setAutoStartEnabled(this, isChecked)
+                  }
+
+                  switchKeepCpu.setOnCheckedChangeListener { _, isChecked ->
+                      PocketPrefs.setKeepCpuAwake(this, isChecked)
+                      if (PocketGuardService.isRunning) {
+                          PocketGuardService.start(this)
+                      }
+                  }
+
+                  radioModeGroup.setOnCheckedChangeListener { _, checkedId ->
+                      val mode = when (checkedId) {
+                          R.id.rbHardware -> PocketPrefs.MODE_HARDWARE
+                          R.id.rbOverlay -> PocketPrefs.MODE_OVERLAY
+                          else -> PocketPrefs.MODE_AUTO
+                      }
+                      PocketPrefs.setMode(this, mode)
+                      if (PocketGuardService.isRunning) {
+                          PocketGuardService.start(this)
+                      }
+                  }
+
+                  btnOverlayPermission.setOnClickListener {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          val intent = Intent(
+                              Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                              Uri.parse("package:$packageName")
+                          )
+                          startActivity(intent)
+                      }
+                  }
+
+                  btnBatteryOptimization.setOnClickListener {
+                      requestBatteryExemption()
+                  }
+              }
+
+              private fun updateDelayLabel(seconds: Float) {
+                  tvDelayLabel.text = if (seconds == 0f) {
+                      "Screen-Off Delay: Instant (0.0 sec)"
+                  } else {
+                      String.format(Locale.US, "Screen-Off Delay: %.1f sec", seconds)
+                  }
+              }
+
+              private fun requestPermissionsAndStart() {
+                  val mode = PocketPrefs.getMode(this)
+                  val needsOverlay = mode == PocketPrefs.MODE_OVERLAY ||
+                      (mode == PocketPrefs.MODE_AUTO && !PocketGuardService.isHardwareProximitySupported(this))
+
+                  if (needsOverlay && !PocketGuardService.canDrawOverlays(this)) {
+                      Toast.makeText(
+                          this,
+                          "Please enable 'Display over other apps' for PocketGuard first.",
+                          Toast.LENGTH_LONG
+                      ).show()
+                      btnOverlayPermission.performClick()
+                      updatingSwitchProgrammatically = true
+                      switchMaster.isChecked = false
+                      updatingSwitchProgrammatically = false
+                      return
+                  }
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                      ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                      PackageManager.PERMISSION_GRANTED
+                  ) {
+                      notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                  } else {
+                      startPocketServiceSafely()
+                  }
+              }
+
+              private fun startPocketServiceSafely() {
+                  PocketGuardService.start(this)
+              }
+
+              @SuppressLint("BatteryLife")
+              private fun requestBatteryExemption() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                      if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+                          val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                              data = Uri.parse("package:$packageName")
+                          }
+                          startActivity(intent)
+                      } else {
+                          Toast.makeText(this, "Battery restrictions already disabled!", Toast.LENGTH_SHORT).show()
+                      }
+                  }
+              }
+
+              private fun updatePermissionButtons() {
+                  val overlayGranted = PocketGuardService.canDrawOverlays(this)
+                  btnOverlayPermission.text = if (overlayGranted) {
+                      "Overlay Permission: Granted"
+                  } else {
+                      "Grant Overlay Permission (For Fallback Mode)"
+                  }
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                      btnBatteryOptimization.text = if (pm.isIgnoringBatteryOptimizations(packageName)) {
+                          "Battery Restrictions: Disabled (Optimal)"
+                      } else {
+                          "Disable Battery Restrictions (Recommended)"
+                      }
+                  }
+              }
+
+              override fun onSensorChanged(event: SensorEvent) {
+                  if (event.sensor.type != Sensor.TYPE_PROXIMITY) return
+                  val distance = event.values[0]
+                  val isNear = distance < min(event.sensor.maximumRange, 3f)
+                  tvSensorTest.text = if (isNear) {
+                      "Sensor Status: COVERED (Near — Screen will turn off)"
+                  } else {
+                      "Sensor Status: UNCOVERED (Far — Screen stays on)"
+                  }
+              }
+
+              override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+          }
+          EOF
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketGuard-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
