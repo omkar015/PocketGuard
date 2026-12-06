@@ -17,6 +17,7 @@ jobs:
           mkdir -p app/src/main/java/com/example/pocketguard
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/values
           mkdir -p app/src/main/res/mipmap-anydpi
           mkdir -p app/src/main/res/mipmap-anydpi-v26
 
@@ -69,8 +70,8 @@ jobs:
                   applicationId = "com.example.pocketguard"
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 3
-                  versionName = "1.2"
+                  versionCode = 4
+                  versionName = "1.3"
               }
 
               buildTypes {
@@ -97,6 +98,168 @@ jobs:
           }
           EOF
 
+          # --- Always-Dark Minimal Theme ---
+
+          cat << 'EOF' > app/src/main/res/values/themes.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Theme.PocketGuard" parent="Theme.Material3.Dark.NoActionBar">
+                  <item name="android:windowBackground">#09090B</item>
+                  <item name="android:statusBarColor">#09090B</item>
+                  <item name="android:navigationBarColor">#09090B</item>
+                  <item name="colorSurface">#09090B</item>
+                  <item name="colorPrimary">#F4F4F5</item>
+                  <item name="colorOnPrimary">#09090B</item>
+              </style>
+          </resources>
+          EOF
+
+          # --- Power Orb UI Drawables ---
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_power.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="32dp"
+              android:height="32dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:pathData="M 12,3 V 10"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.1"
+                  android:strokeLineCap="round" />
+              <path
+                  android:pathData="M 17.5,6.8 A 7.5,7.5 0 1 1 6.5,6.8"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.1"
+                  android:strokeLineCap="round" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_orb_on.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+              android:color="#33FFFFFF">
+              <item>
+                  <shape android:shape="oval">
+                      <solid android:color="#151519" />
+                      <stroke
+                          android:width="2dp"
+                          android:color="#E4E4E7" />
+                  </shape>
+              </item>
+          </ripple>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_orb_off.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+              android:color="#22FFFFFF">
+              <item>
+                  <shape android:shape="oval">
+                      <solid android:color="#0C0C0F" />
+                      <stroke
+                          android:width="1.5dp"
+                          android:color="#27272A" />
+                  </shape>
+              </item>
+          </ripple>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_card.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+              android:color="#1AFFFFFF">
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#121215" />
+                      <stroke
+                          android:width="1dp"
+                          android:color="#222227" />
+                      <corners android:radius="16dp" />
+                  </shape>
+              </item>
+          </ripple>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_card_static.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="#121215" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#222227" />
+              <corners android:radius="16dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_pill.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="#121215" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#27272A" />
+              <corners android:radius="999dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_stepper_btn.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+              android:color="#26FFFFFF">
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#18181B" />
+                      <stroke
+                          android:width="1dp"
+                          android:color="#27272A" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+          </ripple>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_segment_active.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="#F4F4F5" />
+              <corners android:radius="9dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_segment_inactive.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+              android:color="#1AFFFFFF">
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#00000000" />
+                      <corners android:radius="9dp" />
+                  </shape>
+              </item>
+          </ripple>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/dot_active.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <solid android:color="#FFFFFF" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/dot_inactive.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <solid android:color="#52525B" />
+          </shape>
+          EOF
+
           # --- Custom Adaptive Launcher Icon (Background, Foreground, Monochrome) ---
 
           cat << 'EOF' > app/src/main/res/drawable/ic_launcher_background.xml
@@ -107,12 +270,10 @@ jobs:
               android:viewportWidth="108"
               android:viewportHeight="108">
 
-              <!-- Deep Midnight Indigo Base -->
               <path
                   android:fillColor="#171333"
                   android:pathData="M 0,0 H 108 V 108 H 0 Z" />
 
-              <!-- Subtle Concentric Ambient Glow -->
               <path
                   android:fillColor="#261F59"
                   android:pathData="M 54,10 A 44,44 0 1 0 54,98 A 44,44 0 1 0 54,10 Z" />
@@ -132,22 +293,18 @@ jobs:
               android:viewportWidth="108"
               android:viewportHeight="108">
 
-              <!-- Phone Body Peeking Out of Pocket -->
               <path
                   android:fillColor="#EFEAFF"
                   android:pathData="M 44.5,26 H 63.5 A 4.5,4.5 0 0 1 68,30.5 V 54 H 40 V 30.5 A 4.5,4.5 0 0 1 44.5,26 Z" />
 
-              <!-- Dark Off-State Phone Screen -->
               <path
                   android:fillColor="#14102A"
                   android:pathData="M 45,29.5 H 63 A 2,2 0 0 1 65,31.5 V 51 H 43 V 31.5 A 2,2 0 0 1 45,29.5 Z" />
 
-              <!-- Glowing Proximity Sensor Dot -->
               <path
                   android:fillColor="#5CE1E6"
                   android:pathData="M 54,32.5 A 1.5,1.5 0 1 0 54,35.5 A 1.5,1.5 0 1 0 54,32.5 Z" />
 
-              <!-- Proximity Sensor Waves -->
               <path
                   android:pathData="M 50.5,38.2 A 5.2,5.2 0 0 0 57.5,38.2"
                   android:strokeColor="#5CE1E6"
@@ -161,18 +318,15 @@ jobs:
                   android:strokeWidth="1.6"
                   android:strokeLineCap="round" />
 
-              <!-- Soft Drop Shadow Under Pocket Lip -->
               <path
                   android:fillColor="#0D0A1F"
                   android:fillAlpha="0.45"
                   android:pathData="M 36,51 H 72 A 3,3 0 0 1 75,54 V 66.5 A 6,6 0 0 1 72.2,71.6 L 56.8,81.2 A 5.2,5.2 0 0 1 51.2,81.2 L 35.8,71.6 A 6,6 0 0 1 33,66.5 V 54 A 3,3 0 0 1 36,51 Z" />
 
-              <!-- Main Pocket Silhouette -->
               <path
                   android:fillColor="#7C6BF2"
                   android:pathData="M 36,49 H 72 A 3,3 0 0 1 75,52 V 64.5 A 6,6 0 0 1 72.2,69.6 L 56.8,79.2 A 5.2,5.2 0 0 1 51.2,79.2 L 35.8,69.6 A 6,6 0 0 1 33,64.5 V 52 A 3,3 0 0 1 36,49 Z" />
 
-              <!-- Pocket Top Seam Accent -->
               <path
                   android:pathData="M 36.5,53 H 71.5"
                   android:strokeColor="#B4A8FF"
@@ -180,7 +334,6 @@ jobs:
                   android:strokeWidth="1.5"
                   android:strokeLineCap="round" />
 
-              <!-- Power / Screen-Off Symbol on Pocket -->
               <path
                   android:pathData="M 58.2,61.2 A 6.4,6.4 0 1 1 49.8,61.2"
                   android:strokeColor="#FFFFFF"
@@ -203,7 +356,6 @@ jobs:
               android:viewportWidth="108"
               android:viewportHeight="108">
 
-              <!-- Phone Top Outline -->
               <path
                   android:pathData="M 41,48 V 31 A 4,4 0 0 1 45,27 H 63 A 4,4 0 0 1 67,31 V 48"
                   android:strokeColor="#FFFFFF"
@@ -211,7 +363,6 @@ jobs:
                   android:strokeLineCap="round"
                   android:strokeLineJoin="round" />
 
-              <!-- Sensor Dot & Wave -->
               <path
                   android:fillColor="#FFFFFF"
                   android:pathData="M 54,32.5 A 1.8,1.8 0 1 0 54,36.1 A 1.8,1.8 0 1 0 54,32.5 Z" />
@@ -222,14 +373,12 @@ jobs:
                   android:strokeWidth="2.4"
                   android:strokeLineCap="round" />
 
-              <!-- Pocket Outline -->
               <path
                   android:pathData="M 36,49 H 72 A 3,3 0 0 1 75,52 V 64.5 A 6,6 0 0 1 72.2,69.6 L 56.8,79.2 A 5.2,5.2 0 0 1 51.2,79.2 L 35.8,69.6 A 6,6 0 0 1 33,64.5 V 52 A 3,3 0 0 1 36,49 Z"
                   android:strokeColor="#FFFFFF"
                   android:strokeWidth="3.4"
                   android:strokeLineJoin="round" />
 
-              <!-- Power Symbol -->
               <path
                   android:pathData="M 58.2,61.2 A 6.4,6.4 0 1 1 49.8,61.2"
                   android:strokeColor="#FFFFFF"
@@ -244,7 +393,7 @@ jobs:
           </vector>
           EOF
 
-          # --- Custom Status Bar & Quick Settings Tile Icon (24dp Monochrome) ---
+          # --- Custom Status Bar & Quick Settings Tile Icon ---
 
           cat << 'EOF' > app/src/main/res/drawable/ic_pocket_status.xml
           <?xml version="1.0" encoding="utf-8"?>
@@ -254,7 +403,6 @@ jobs:
               android:viewportWidth="24"
               android:viewportHeight="24">
 
-              <!-- Phone Top Peeking Above Pocket -->
               <path
                   android:pathData="M 7.5,9.5 V 4.8 A 1.8,1.8 0 0 1 9.3,3 H 14.7 A 1.8,1.8 0 0 1 16.5,4.8 V 9.5"
                   android:strokeColor="#FFFFFF"
@@ -262,19 +410,16 @@ jobs:
                   android:strokeLineCap="round"
                   android:strokeLineJoin="round" />
 
-              <!-- Sensor Dot -->
               <path
                   android:fillColor="#FFFFFF"
                   android:pathData="M 12,5.2 A 1.1,1.1 0 1 0 12,7.4 A 1.1,1.1 0 1 0 12,5.2 Z" />
 
-              <!-- Pocket Outline -->
               <path
                   android:pathData="M 5.5,10 H 18.5 A 1.2,1.2 0 0 1 19.7,11.2 V 15.4 A 2.4,2.4 0 0 1 18.6,17.4 L 13.1,20.8 A 2,2 0 0 1 10.9,20.8 L 5.4,17.4 A 2.4,2.4 0 0 1 4.3,15.4 V 11.2 A 1.2,1.2 0 0 1 5.5,10 Z"
                   android:strokeColor="#FFFFFF"
                   android:strokeWidth="1.9"
                   android:strokeLineJoin="round" />
 
-              <!-- Mini Power Symbol Inside Pocket -->
               <path
                   android:pathData="M 13.8,14.1 A 2.4,2.4 0 1 1 10.2,14.1"
                   android:strokeColor="#FFFFFF"
@@ -289,7 +434,7 @@ jobs:
           </vector>
           EOF
 
-          # --- Adaptive Icon Definitions (Android 8.0+ / API 26+) ---
+          # --- Adaptive Icon Definitions (Android 8.0+) ---
 
           cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           <?xml version="1.0" encoding="utf-8"?>
@@ -309,7 +454,7 @@ jobs:
           </adaptive-icon>
           EOF
 
-          # --- Legacy Vector Fallback Icons (Android 5.0 - 7.1 / API 21 - 25) ---
+          # --- Legacy Vector Fallback Icons (Android 5.0 - 7.1) ---
 
           cat << 'EOF' > app/src/main/res/mipmap-anydpi/ic_launcher.xml
           <?xml version="1.0" encoding="utf-8"?>
@@ -381,7 +526,7 @@ jobs:
                   android:roundIcon="@mipmap/ic_launcher_round"
                   android:label="PocketGuard"
                   android:supportsRtl="true"
-                  android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+                  android:theme="@style/Theme.PocketGuard">
 
                   <activity
                       android:name=".MainActivity"
@@ -1016,229 +1161,394 @@ jobs:
           }
           EOF
 
+          # --- Power Orb Minimal Dark Layout ---
+
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
           <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-              xmlns:app="http://schemas.android.com/apk/res-auto"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
+              android:background="#09090B"
+              android:fillViewport="true"
               android:fitsSystemWindows="true"
-              android:clipToPadding="false"
-              android:padding="20dp">
+              android:overScrollMode="never">
 
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
+                  android:gravity="center_horizontal"
                   android:orientation="vertical"
-                  android:paddingBottom="24dp">
+                  android:paddingStart="22dp"
+                  android:paddingTop="24dp"
+                  android:paddingEnd="22dp"
+                  android:paddingBottom="28dp">
 
+                  <!-- Centered Minimal Brand -->
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="PocketGuard"
-                      android:textSize="28sp"
+                      android:letterSpacing="0.18"
+                      android:text="POCKETGUARD"
+                      android:textColor="#A1A1AA"
+                      android:textSize="12sp"
                       android:textStyle="bold" />
 
+                  <!-- Hero Power Orb Section -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="30dp"
+                      android:layout_marginBottom="30dp"
+                      android:gravity="center"
+                      android:orientation="vertical">
+
+                      <LinearLayout
+                          android:id="@+id/btnPowerOrb"
+                          android:layout_width="136dp"
+                          android:layout_height="136dp"
+                          android:background="@drawable/bg_orb_off"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:gravity="center"
+                          android:orientation="vertical">
+
+                          <ImageView
+                              android:id="@+id/ivPowerIcon"
+                              android:layout_width="34dp"
+                              android:layout_height="34dp"
+                              android:contentDescription="Toggle Pocket Mode"
+                              android:src="@drawable/ic_power" />
+
+                          <TextView
+                              android:id="@+id/tvOrbState"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="8dp"
+                              android:letterSpacing="0.14"
+                              android:text="OFF"
+                              android:textColor="#71717A"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+
+                      <!-- Inline Live Sensor Pill -->
+                      <LinearLayout
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="20dp"
+                          android:background="@drawable/bg_pill"
+                          android:gravity="center_vertical"
+                          android:orientation="horizontal"
+                          android:paddingStart="14dp"
+                          android:paddingTop="7dp"
+                          android:paddingEnd="14dp"
+                          android:paddingBottom="7dp">
+
+                          <View
+                              android:id="@+id/viewSensorDot"
+                              android:layout_width="7dp"
+                              android:layout_height="7dp"
+                              android:background="@drawable/dot_inactive" />
+
+                          <TextView
+                              android:id="@+id/tvSensorText"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginStart="8dp"
+                              android:text="Sensor: Uncovered"
+                              android:textColor="#D4D4D8"
+                              android:textSize="12sp" />
+                      </LinearLayout>
+                  </LinearLayout>
+
+                  <!-- Compact Delay Stepper Box -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/bg_card_static"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal"
+                      android:paddingStart="16dp"
+                      android:paddingTop="12dp"
+                      android:paddingEnd="12dp"
+                      android:paddingBottom="12dp">
+
+                      <TextView
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="Delay"
+                          android:textColor="#D4D4D8"
+                          android:textSize="14sp"
+                          android:textStyle="bold" />
+
+                      <TextView
+                          android:id="@+id/btnDelayMinus"
+                          android:layout_width="34dp"
+                          android:layout_height="34dp"
+                          android:background="@drawable/bg_stepper_btn"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:gravity="center"
+                          android:text="−"
+                          android:textColor="#E4E4E7"
+                          android:textSize="18sp" />
+
+                      <TextView
+                          android:id="@+id/tvDelayValue"
+                          android:layout_width="52dp"
+                          android:layout_height="wrap_content"
+                          android:gravity="center"
+                          android:text="0.5s"
+                          android:textColor="#FFFFFF"
+                          android:textSize="14sp"
+                          android:textStyle="bold" />
+
+                      <TextView
+                          android:id="@+id/btnDelayPlus"
+                          android:layout_width="34dp"
+                          android:layout_height="34dp"
+                          android:background="@drawable/bg_stepper_btn"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:gravity="center"
+                          android:text="+"
+                          android:textColor="#E4E4E7"
+                          android:textSize="18sp" />
+                  </LinearLayout>
+
+                  <!-- Compact Engine Selector Box -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="10dp"
+                      android:background="@drawable/bg_card_static"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal"
+                      android:paddingStart="16dp"
+                      android:paddingTop="11dp"
+                      android:paddingEnd="10dp"
+                      android:paddingBottom="11dp">
+
+                      <TextView
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="Engine"
+                          android:textColor="#D4D4D8"
+                          android:textSize="14sp"
+                          android:textStyle="bold" />
+
+                      <LinearLayout
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:orientation="horizontal">
+
+                          <TextView
+                              android:id="@+id/btnEngineAuto"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:background="@drawable/bg_segment_active"
+                              android:clickable="true"
+                              android:focusable="true"
+                              android:paddingStart="12dp"
+                              android:paddingTop="7dp"
+                              android:paddingEnd="12dp"
+                              android:paddingBottom="7dp"
+                              android:text="Auto"
+                              android:textColor="#09090B"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+
+                          <TextView
+                              android:id="@+id/btnEngineHw"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginStart="4dp"
+                              android:background="@drawable/bg_segment_inactive"
+                              android:clickable="true"
+                              android:focusable="true"
+                              android:paddingStart="12dp"
+                              android:paddingTop="7dp"
+                              android:paddingEnd="12dp"
+                              android:paddingBottom="7dp"
+                              android:text="HW"
+                              android:textColor="#A1A1AA"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+
+                          <TextView
+                              android:id="@+id/btnEngineOverlay"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginStart="4dp"
+                              android:background="@drawable/bg_segment_inactive"
+                              android:clickable="true"
+                              android:focusable="true"
+                              android:paddingStart="12dp"
+                              android:paddingTop="7dp"
+                              android:paddingEnd="12dp"
+                              android:paddingBottom="7dp"
+                              android:text="Overlay"
+                              android:textColor="#A1A1AA"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+                  </LinearLayout>
+
+                  <!-- Compact 2-Column Toggle Pair -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="10dp"
+                      android:orientation="horizontal">
+
+                      <!-- CPU Awake Tile -->
+                      <LinearLayout
+                          android:id="@+id/tileCpuAwake"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_marginEnd="5dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_card"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:orientation="vertical"
+                          android:padding="15dp">
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:gravity="center_vertical"
+                              android:orientation="horizontal">
+
+                              <TextView
+                                  android:layout_width="0dp"
+                                  android:layout_height="wrap_content"
+                                  android:layout_weight="1"
+                                  android:text="CPU Awake"
+                                  android:textColor="#A1A1AA"
+                                  android:textSize="12sp" />
+
+                              <View
+                                  android:id="@+id/viewCpuDot"
+                                  android:layout_width="8dp"
+                                  android:layout_height="8dp"
+                                  android:background="@drawable/dot_active" />
+                          </LinearLayout>
+
+                          <TextView
+                              android:id="@+id/tvCpuStatus"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="8dp"
+                              android:text="Enabled"
+                              android:textColor="#FFFFFF"
+                              android:textSize="14sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+
+                      <!-- Auto-Start On Boot Tile -->
+                      <LinearLayout
+                          android:id="@+id/tileAutoBoot"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="5dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_card"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:orientation="vertical"
+                          android:padding="15dp">
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:gravity="center_vertical"
+                              android:orientation="horizontal">
+
+                              <TextView
+                                  android:layout_width="0dp"
+                                  android:layout_height="wrap_content"
+                                  android:layout_weight="1"
+                                  android:text="On Boot"
+                                  android:textColor="#A1A1AA"
+                                  android:textSize="12sp" />
+
+                              <View
+                                  android:id="@+id/viewBootDot"
+                                  android:layout_width="8dp"
+                                  android:layout_height="8dp"
+                                  android:background="@drawable/dot_inactive" />
+                          </LinearLayout>
+
+                          <TextView
+                              android:id="@+id/tvBootStatus"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="8dp"
+                              android:text="Off"
+                              android:textColor="#71717A"
+                              android:textSize="14sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+                  </LinearLayout>
+
+                  <!-- Flexible Spacer so Footer Sits Cleanly -->
+                  <View
+                      android:layout_width="match_parent"
+                      android:layout_height="0dp"
+                      android:layout_weight="1"
+                      android:minHeight="24dp" />
+
+                  <!-- Subtle Utility Footer Links -->
+                  <LinearLayout
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:gravity="center"
+                      android:orientation="horizontal">
+
+                      <TextView
+                          android:id="@+id/btnOverlayPermission"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:padding="8dp"
+                          android:text="Overlay Setup"
+                          android:textColor="#A1A1AA"
+                          android:textSize="12sp" />
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:paddingStart="4dp"
+                          android:paddingEnd="4dp"
+                          android:text="•"
+                          android:textColor="#3F3F46"
+                          android:textSize="12sp" />
+
+                      <TextView
+                          android:id="@+id/btnBatteryOptimization"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:padding="8dp"
+                          android:text="Battery Exempt"
+                          android:textColor="#A1A1AA"
+                          android:textSize="12sp" />
+                  </LinearLayout>
+
+                  <!-- Minimal Hardware & Quick Tile Note -->
                   <TextView
+                      android:id="@+id/tvFooterInfo"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:layout_marginTop="4dp"
-                      android:text="Turns off screen in pocket while keeping background tasks running."
-                      android:textSize="14sp"
-                      android:alpha="0.75" />
-
-                  <com.google.android.material.card.MaterialCardView
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="20dp"
-                      app:cardCornerRadius="16dp"
-                      app:contentPadding="20dp">
-
-                      <LinearLayout
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:gravity="center_vertical"
-                          android:orientation="horizontal">
-
-                          <LinearLayout
-                              android:layout_width="0dp"
-                              android:layout_height="wrap_content"
-                              android:layout_weight="1"
-                              android:orientation="vertical">
-
-                              <TextView
-                                  android:id="@+id/tvServiceStatus"
-                                  android:layout_width="wrap_content"
-                                  android:layout_height="wrap_content"
-                                  android:text="Pocket Mode: OFF"
-                                  android:textSize="18sp"
-                                  android:textStyle="bold" />
-
-                              <TextView
-                                  android:layout_width="wrap_content"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="2dp"
-                                  android:text="Tip: Add 'Pocket Mode' to Quick Settings"
-                                  android:textSize="12sp"
-                                  android:alpha="0.7" />
-                          </LinearLayout>
-
-                          <com.google.android.material.materialswitch.MaterialSwitch
-                              android:id="@+id/switchMaster"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content" />
-                      </LinearLayout>
-                  </com.google.android.material.card.MaterialCardView>
-
-                  <com.google.android.material.card.MaterialCardView
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="16dp"
-                      app:cardCornerRadius="16dp"
-                      app:contentPadding="16dp">
-
-                      <LinearLayout
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:orientation="vertical">
-
-                          <TextView
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:text="Live Sensor Test"
-                              android:textStyle="bold" />
-
-                          <TextView
-                              android:id="@+id/tvSensorTest"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:layout_marginTop="6dp"
-                              android:text="Cover the top of your phone to test proximity sensor..."
-                              android:textSize="14sp" />
-
-                          <TextView
-                              android:id="@+id/tvHardwareSupport"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:layout_marginTop="4dp"
-                              android:textSize="12sp"
-                              android:alpha="0.75" />
-                      </LinearLayout>
-                  </com.google.android.material.card.MaterialCardView>
-
-                  <com.google.android.material.card.MaterialCardView
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="16dp"
-                      app:cardCornerRadius="16dp"
-                      app:contentPadding="16dp">
-
-                      <LinearLayout
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:orientation="vertical">
-
-                          <TextView
-                              android:id="@+id/tvDelayLabel"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:text="Screen-Off Delay: 0.5 sec"
-                              android:textStyle="bold" />
-
-                          <TextView
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:layout_marginTop="2dp"
-                              android:text="Prevents accidental screen-off when waving over the sensor."
-                              android:textSize="12sp"
-                              android:alpha="0.7" />
-
-                          <com.google.android.material.slider.Slider
-                              android:id="@+id/sliderDelay"
-                              android:layout_width="match_parent"
-                              android:layout_height="wrap_content"
-                              android:layout_marginTop="4dp"
-                              android:stepSize="0.5"
-                              android:value="0.5"
-                              android:valueFrom="0.0"
-                              android:valueTo="5.0" />
-
-                          <com.google.android.material.materialswitch.MaterialSwitch
-                              android:id="@+id/switchAutoStart"
-                              android:layout_width="match_parent"
-                              android:layout_height="wrap_content"
-                              android:layout_marginTop="8dp"
-                              android:text="Auto-start when phone restarts" />
-
-                          <com.google.android.material.materialswitch.MaterialSwitch
-                              android:id="@+id/switchKeepCpu"
-                              android:layout_width="match_parent"
-                              android:layout_height="wrap_content"
-                              android:layout_marginTop="4dp"
-                              android:text="Keep CPU &amp; background tasks awake" />
-                      </LinearLayout>
-                  </com.google.android.material.card.MaterialCardView>
-
-                  <com.google.android.material.card.MaterialCardView
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="16dp"
-                      app:cardCornerRadius="16dp"
-                      app:contentPadding="16dp">
-
-                      <LinearLayout
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:orientation="vertical">
-
-                          <TextView
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:text="Screen-Off Engine"
-                              android:textStyle="bold" />
-
-                          <RadioGroup
-                              android:id="@+id/radioModeGroup"
-                              android:layout_width="match_parent"
-                              android:layout_height="wrap_content"
-                              android:layout_marginTop="8dp">
-
-                              <RadioButton
-                                  android:id="@+id/rbAuto"
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:text="Auto (Recommended — Best for your device)" />
-
-                              <RadioButton
-                                  android:id="@+id/rbHardware"
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:text="Hardware Screen-Off (True display off)" />
-
-                              <RadioButton
-                                  android:id="@+id/rbOverlay"
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:text="Universal Black Overlay (Works on virtual sensors)" />
-                          </RadioGroup>
-                      </LinearLayout>
-                  </com.google.android.material.card.MaterialCardView>
-
-                  <Button
-                      android:id="@+id/btnOverlayPermission"
-                      style="@style/Widget.Material3.Button.OutlinedButton"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="16dp"
-                      android:text="Grant Overlay Permission (For Fallback Mode)" />
-
-                  <Button
-                      android:id="@+id/btnBatteryOptimization"
-                      style="@style/Widget.Material3.Button.TonalButton"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="8dp"
-                      android:text="Disable Battery Restrictions (Recommended)" />
+                      android:text="Hardware proximity supported • Quick Tile available"
+                      android:textColor="#52525B"
+                      android:textSize="11sp" />
 
               </LinearLayout>
           </ScrollView>
@@ -1252,6 +1562,8 @@ jobs:
           import android.content.Context
           import android.content.Intent
           import android.content.pm.PackageManager
+          import android.graphics.Color
+          import android.graphics.Paint
           import android.hardware.Sensor
           import android.hardware.SensorEvent
           import android.hardware.SensorEventListener
@@ -1261,36 +1573,51 @@ jobs:
           import android.os.Bundle
           import android.os.PowerManager
           import android.provider.Settings
-          import android.widget.Button
-          import android.widget.RadioGroup
+          import android.view.HapticFeedbackConstants
+          import android.view.View
+          import android.widget.ImageView
+          import android.widget.LinearLayout
           import android.widget.TextView
           import android.widget.Toast
           import androidx.activity.result.contract.ActivityResultContracts
           import androidx.appcompat.app.AppCompatActivity
+          import androidx.appcompat.app.AppCompatDelegate
           import androidx.core.content.ContextCompat
-          import com.google.android.material.materialswitch.MaterialSwitch
-          import com.google.android.material.slider.Slider
+          import androidx.core.view.WindowCompat
           import java.util.Locale
           import kotlin.math.min
-          import kotlin.math.roundToLong
 
           class MainActivity : AppCompatActivity(), SensorEventListener {
 
-              private lateinit var tvServiceStatus: TextView
-              private lateinit var tvSensorTest: TextView
-              private lateinit var tvHardwareSupport: TextView
-              private lateinit var tvDelayLabel: TextView
-              private lateinit var sliderDelay: Slider
-              private lateinit var switchMaster: MaterialSwitch
-              private lateinit var switchAutoStart: MaterialSwitch
-              private lateinit var switchKeepCpu: MaterialSwitch
-              private lateinit var radioModeGroup: RadioGroup
-              private lateinit var btnOverlayPermission: Button
-              private lateinit var btnBatteryOptimization: Button
+              private lateinit var btnPowerOrb: LinearLayout
+              private lateinit var ivPowerIcon: ImageView
+              private lateinit var tvOrbState: TextView
+
+              private lateinit var viewSensorDot: View
+              private lateinit var tvSensorText: TextView
+
+              private lateinit var btnDelayMinus: TextView
+              private lateinit var tvDelayValue: TextView
+              private lateinit var btnDelayPlus: TextView
+
+              private lateinit var btnEngineAuto: TextView
+              private lateinit var btnEngineHw: TextView
+              private lateinit var btnEngineOverlay: TextView
+
+              private lateinit var tileCpuAwake: LinearLayout
+              private lateinit var viewCpuDot: View
+              private lateinit var tvCpuStatus: TextView
+
+              private lateinit var tileAutoBoot: LinearLayout
+              private lateinit var viewBootDot: View
+              private lateinit var tvBootStatus: TextView
+
+              private lateinit var btnOverlayPermission: TextView
+              private lateinit var btnBatteryOptimization: TextView
+              private lateinit var tvFooterInfo: TextView
 
               private lateinit var sensorManager: SensorManager
               private var proximitySensor: Sensor? = null
-              private var updatingSwitchProgrammatically = false
 
               private val notificationPermissionLauncher = registerForActivityResult(
                   ActivityResultContracts.RequestPermission()
@@ -1300,34 +1627,57 @@ jobs:
 
               private val serviceStateListener: (Boolean) -> Unit = { running ->
                   runOnUiThread {
-                      updatingSwitchProgrammatically = true
-                      switchMaster.isChecked = running
-                      tvServiceStatus.text = if (running) "Pocket Mode: ON" else "Pocket Mode: OFF"
-                      updatingSwitchProgrammatically = false
+                      renderPowerOrb(running)
                   }
               }
 
               override fun onCreate(savedInstanceState: Bundle?) {
+                  AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
 
-                  tvServiceStatus = findViewById(R.id.tvServiceStatus)
-                  tvSensorTest = findViewById(R.id.tvSensorTest)
-                  tvHardwareSupport = findViewById(R.id.tvHardwareSupport)
-                  tvDelayLabel = findViewById(R.id.tvDelayLabel)
-                  sliderDelay = findViewById(R.id.sliderDelay)
-                  switchMaster = findViewById(R.id.switchMaster)
-                  switchAutoStart = findViewById(R.id.switchAutoStart)
-                  switchKeepCpu = findViewById(R.id.switchKeepCpu)
-                  radioModeGroup = findViewById(R.id.radioModeGroup)
+                  // Keep status and navigation bar icons light on the dark #09090B background
+                  WindowCompat.getInsetsController(window, window.decorView).apply {
+                      isAppearanceLightStatusBars = false
+                      isAppearanceLightNavigationBars = false
+                  }
+
+                  btnPowerOrb = findViewById(R.id.btnPowerOrb)
+                  ivPowerIcon = findViewById(R.id.ivPowerIcon)
+                  tvOrbState = findViewById(R.id.tvOrbState)
+
+                  viewSensorDot = findViewById(R.id.viewSensorDot)
+                  tvSensorText = findViewById(R.id.tvSensorText)
+
+                  btnDelayMinus = findViewById(R.id.btnDelayMinus)
+                  tvDelayValue = findViewById(R.id.tvDelayValue)
+                  btnDelayPlus = findViewById(R.id.btnDelayPlus)
+
+                  btnEngineAuto = findViewById(R.id.btnEngineAuto)
+                  btnEngineHw = findViewById(R.id.btnEngineHw)
+                  btnEngineOverlay = findViewById(R.id.btnEngineOverlay)
+
+                  tileCpuAwake = findViewById(R.id.tileCpuAwake)
+                  viewCpuDot = findViewById(R.id.viewCpuDot)
+                  tvCpuStatus = findViewById(R.id.tvCpuStatus)
+
+                  tileAutoBoot = findViewById(R.id.tileAutoBoot)
+                  viewBootDot = findViewById(R.id.viewBootDot)
+                  tvBootStatus = findViewById(R.id.tvBootStatus)
+
                   btnOverlayPermission = findViewById(R.id.btnOverlayPermission)
                   btnBatteryOptimization = findViewById(R.id.btnBatteryOptimization)
+                  tvFooterInfo = findViewById(R.id.tvFooterInfo)
+
+                  btnOverlayPermission.paintFlags = btnOverlayPermission.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+                  btnBatteryOptimization.paintFlags = btnBatteryOptimization.paintFlags or Paint.UNDERLINE_TEXT_FLAG
 
                   sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
                   proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
 
                   setupDiagnostics()
                   setupControls()
+                  renderAllControls()
               }
 
               override fun onResume() {
@@ -1336,7 +1686,7 @@ jobs:
                   proximitySensor?.let {
                       sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
                   }
-                  updatePermissionButtons()
+                  updatePermissionLinks()
               }
 
               override fun onPause() {
@@ -1347,78 +1697,68 @@ jobs:
 
               private fun setupDiagnostics() {
                   val hwSupported = PocketGuardService.isHardwareProximitySupported(this)
-                  tvHardwareSupport.text = if (hwSupported) {
-                      "Hardware Proximity Screen-Off: Supported on this model"
+                  tvFooterInfo.text = if (hwSupported) {
+                      "Hardware proximity supported • Quick Tile available"
                   } else {
-                      "Hardware Proximity Screen-Off: Not supported — will use Black Overlay Mode"
+                      "Using Black Overlay fallback • Quick Tile available"
                   }
 
                   if (proximitySensor == null) {
-                      tvSensorTest.text = "Warning: No proximity sensor reported by this phone."
+                      tvSensorText.text = "No proximity sensor"
                   }
               }
 
               private fun setupControls() {
-                  when (PocketPrefs.getMode(this)) {
-                      PocketPrefs.MODE_HARDWARE -> radioModeGroup.check(R.id.rbHardware)
-                      PocketPrefs.MODE_OVERLAY -> radioModeGroup.check(R.id.rbOverlay)
-                      else -> radioModeGroup.check(R.id.rbAuto)
-                  }
-
-                  val rawSeconds = (PocketPrefs.getDelayMs(this) / 1000f).coerceIn(0f, 5f)
-                  val savedSeconds = ((rawSeconds * 2f).roundToLong() / 2f).coerceIn(0f, 5f)
-                  sliderDelay.value = savedSeconds
-                  updateDelayLabel(savedSeconds)
-
-                  switchAutoStart.isChecked = PocketPrefs.isAutoStartEnabled(this)
-                  switchKeepCpu.isChecked = PocketPrefs.isKeepCpuAwake(this)
-
-                  switchMaster.setOnCheckedChangeListener { _, isChecked ->
-                      if (updatingSwitchProgrammatically) return@setOnCheckedChangeListener
-                      if (isChecked) {
-                          requestPermissionsAndStart()
-                      } else {
+                  btnPowerOrb.setOnClickListener { view ->
+                      view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                      animateOrbTap()
+                      if (PocketGuardService.isRunning) {
                           PocketGuardService.stop(this)
+                      } else {
+                          requestPermissionsAndStart()
                       }
                   }
 
-                  sliderDelay.addOnChangeListener { _, value, _ ->
-                      updateDelayLabel(value)
+                  btnDelayMinus.setOnClickListener { view ->
+                      view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                      stepDelay(-500L)
                   }
 
-                  sliderDelay.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-                      override fun onStartTrackingTouch(slider: Slider) = Unit
-
-                      override fun onStopTrackingTouch(slider: Slider) {
-                          val delayMs = (slider.value * 1000f).roundToLong()
-                          PocketPrefs.setDelayMs(this@MainActivity, delayMs)
-                          if (PocketGuardService.isRunning) {
-                              PocketGuardService.start(this@MainActivity)
-                          }
-                      }
-                  })
-
-                  switchAutoStart.setOnCheckedChangeListener { _, isChecked ->
-                      PocketPrefs.setAutoStartEnabled(this, isChecked)
+                  btnDelayPlus.setOnClickListener { view ->
+                      view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                      stepDelay(500L)
                   }
 
-                  switchKeepCpu.setOnCheckedChangeListener { _, isChecked ->
-                      PocketPrefs.setKeepCpuAwake(this, isChecked)
+                  btnEngineAuto.setOnClickListener { view ->
+                      view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                      selectEngine(PocketPrefs.MODE_AUTO)
+                  }
+
+                  btnEngineHw.setOnClickListener { view ->
+                      view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                      selectEngine(PocketPrefs.MODE_HARDWARE)
+                  }
+
+                  btnEngineOverlay.setOnClickListener { view ->
+                      view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                      selectEngine(PocketPrefs.MODE_OVERLAY)
+                  }
+
+                  tileCpuAwake.setOnClickListener { view ->
+                      view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                      val next = !PocketPrefs.isKeepCpuAwake(this)
+                      PocketPrefs.setKeepCpuAwake(this, next)
+                      renderCpuTile(next)
                       if (PocketGuardService.isRunning) {
                           PocketGuardService.start(this)
                       }
                   }
 
-                  radioModeGroup.setOnCheckedChangeListener { _, checkedId ->
-                      val mode = when (checkedId) {
-                          R.id.rbHardware -> PocketPrefs.MODE_HARDWARE
-                          R.id.rbOverlay -> PocketPrefs.MODE_OVERLAY
-                          else -> PocketPrefs.MODE_AUTO
-                      }
-                      PocketPrefs.setMode(this, mode)
-                      if (PocketGuardService.isRunning) {
-                          PocketGuardService.start(this)
-                      }
+                  tileAutoBoot.setOnClickListener { view ->
+                      view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                      val next = !PocketPrefs.isAutoStartEnabled(this)
+                      PocketPrefs.setAutoStartEnabled(this, next)
+                      renderBootTile(next)
                   }
 
                   btnOverlayPermission.setOnClickListener {
@@ -1436,12 +1776,89 @@ jobs:
                   }
               }
 
-              private fun updateDelayLabel(seconds: Float) {
-                  tvDelayLabel.text = if (seconds == 0f) {
-                      "Screen-Off Delay: Instant (0.0 sec)"
-                  } else {
-                      String.format(Locale.US, "Screen-Off Delay: %.1f sec", seconds)
+              private fun animateOrbTap() {
+                  btnPowerOrb.animate()
+                      .scaleX(0.94f)
+                      .scaleY(0.94f)
+                      .setDuration(75L)
+                      .withEndAction {
+                          btnPowerOrb.animate()
+                              .scaleX(1f)
+                              .scaleY(1f)
+                              .setDuration(110L)
+                              .start()
+                      }
+                      .start()
+              }
+
+              private fun stepDelay(deltaMs: Long) {
+                  val current = PocketPrefs.getDelayMs(this)
+                  val next = (current + deltaMs).coerceIn(0L, 5000L)
+                  if (next == current) return
+                  PocketPrefs.setDelayMs(this, next)
+                  renderDelay(next)
+                  if (PocketGuardService.isRunning) {
+                      PocketGuardService.start(this)
                   }
+              }
+
+              private fun selectEngine(mode: Int) {
+                  if (PocketPrefs.getMode(this) == mode) return
+                  PocketPrefs.setMode(this, mode)
+                  renderEngine(mode)
+                  if (PocketGuardService.isRunning) {
+                      PocketGuardService.start(this)
+                  }
+              }
+
+              private fun renderAllControls() {
+                  renderPowerOrb(PocketGuardService.isRunning)
+                  renderDelay(PocketPrefs.getDelayMs(this))
+                  renderEngine(PocketPrefs.getMode(this))
+                  renderCpuTile(PocketPrefs.isKeepCpuAwake(this))
+                  renderBootTile(PocketPrefs.isAutoStartEnabled(this))
+              }
+
+              private fun renderPowerOrb(running: Boolean) {
+                  btnPowerOrb.setBackgroundResource(if (running) R.drawable.bg_orb_on else R.drawable.bg_orb_off)
+                  ivPowerIcon.setColorFilter(Color.parseColor(if (running) "#FFFFFF" else "#52525B"))
+                  tvOrbState.text = if (running) "ON" else "OFF"
+                  tvOrbState.setTextColor(Color.parseColor(if (running) "#F4F4F5" else "#71717A"))
+              }
+
+              private fun renderDelay(delayMs: Long) {
+                  tvDelayValue.text = if (delayMs == 0L) {
+                      "0s"
+                  } else {
+                      String.format(Locale.US, "%.1fs", delayMs / 1000f)
+                  }
+                  btnDelayMinus.alpha = if (delayMs <= 0L) 0.35f else 1f
+                  btnDelayPlus.alpha = if (delayMs >= 5000L) 0.35f else 1f
+              }
+
+              private fun renderEngine(mode: Int) {
+                  styleSegment(btnEngineAuto, mode == PocketPrefs.MODE_AUTO)
+                  styleSegment(btnEngineHw, mode == PocketPrefs.MODE_HARDWARE)
+                  styleSegment(btnEngineOverlay, mode == PocketPrefs.MODE_OVERLAY)
+              }
+
+              private fun styleSegment(view: TextView, active: Boolean) {
+                  view.setBackgroundResource(
+                      if (active) R.drawable.bg_segment_active else R.drawable.bg_segment_inactive
+                  )
+                  view.setTextColor(Color.parseColor(if (active) "#09090B" else "#A1A1AA"))
+              }
+
+              private fun renderCpuTile(enabled: Boolean) {
+                  viewCpuDot.setBackgroundResource(if (enabled) R.drawable.dot_active else R.drawable.dot_inactive)
+                  tvCpuStatus.text = if (enabled) "Enabled" else "Off"
+                  tvCpuStatus.setTextColor(Color.parseColor(if (enabled) "#FFFFFF" else "#71717A"))
+              }
+
+              private fun renderBootTile(enabled: Boolean) {
+                  viewBootDot.setBackgroundResource(if (enabled) R.drawable.dot_active else R.drawable.dot_inactive)
+                  tvBootStatus.text = if (enabled) "On" else "Off"
+                  tvBootStatus.setTextColor(Color.parseColor(if (enabled) "#FFFFFF" else "#71717A"))
               }
 
               private fun requestPermissionsAndStart() {
@@ -1456,9 +1873,6 @@ jobs:
                           Toast.LENGTH_LONG
                       ).show()
                       btnOverlayPermission.performClick()
-                      updatingSwitchProgrammatically = true
-                      switchMaster.isChecked = false
-                      updatingSwitchProgrammatically = false
                       return
                   }
 
@@ -1491,21 +1905,16 @@ jobs:
                   }
               }
 
-              private fun updatePermissionButtons() {
+              private fun updatePermissionLinks() {
                   val overlayGranted = PocketGuardService.canDrawOverlays(this)
-                  btnOverlayPermission.text = if (overlayGranted) {
-                      "Overlay Permission: Granted"
-                  } else {
-                      "Grant Overlay Permission (For Fallback Mode)"
-                  }
+                  btnOverlayPermission.text = if (overlayGranted) "Overlay Ready" else "Overlay Setup"
+                  btnOverlayPermission.setTextColor(Color.parseColor(if (overlayGranted) "#71717A" else "#D4D4D8"))
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                       val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-                      btnBatteryOptimization.text = if (pm.isIgnoringBatteryOptimizations(packageName)) {
-                          "Battery Restrictions: Disabled (Optimal)"
-                      } else {
-                          "Disable Battery Restrictions (Recommended)"
-                      }
+                      val exempt = pm.isIgnoringBatteryOptimizations(packageName)
+                      btnBatteryOptimization.text = if (exempt) "Battery Optimal" else "Battery Exempt"
+                      btnBatteryOptimization.setTextColor(Color.parseColor(if (exempt) "#71717A" else "#D4D4D8"))
                   }
               }
 
@@ -1513,11 +1922,8 @@ jobs:
                   if (event.sensor.type != Sensor.TYPE_PROXIMITY) return
                   val distance = event.values[0]
                   val isNear = distance < min(event.sensor.maximumRange, 3f)
-                  tvSensorTest.text = if (isNear) {
-                      "Sensor Status: COVERED (Near — Screen will turn off)"
-                  } else {
-                      "Sensor Status: UNCOVERED (Far — Screen stays on)"
-                  }
+                  viewSensorDot.setBackgroundResource(if (isNear) R.drawable.dot_active else R.drawable.dot_inactive)
+                  tvSensorText.text = if (isNear) "Sensor: Covered" else "Sensor: Uncovered"
               }
 
               override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
