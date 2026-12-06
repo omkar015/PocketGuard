@@ -16,6 +16,9 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/example/pocketguard
           mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap-anydpi
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
 
           cat << 'EOF' > settings.gradle.kts
           pluginManagement {
@@ -66,8 +69,8 @@ jobs:
                   applicationId = "com.example.pocketguard"
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 2
-                  versionName = "1.1"
+                  versionCode = 3
+                  versionName = "1.2"
               }
 
               buildTypes {
@@ -94,6 +97,272 @@ jobs:
           }
           EOF
 
+          # --- Custom Adaptive Launcher Icon (Background, Foreground, Monochrome) ---
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_background.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+
+              <!-- Deep Midnight Indigo Base -->
+              <path
+                  android:fillColor="#171333"
+                  android:pathData="M 0,0 H 108 V 108 H 0 Z" />
+
+              <!-- Subtle Concentric Ambient Glow -->
+              <path
+                  android:fillColor="#261F59"
+                  android:pathData="M 54,10 A 44,44 0 1 0 54,98 A 44,44 0 1 0 54,10 Z" />
+
+              <path
+                  android:fillColor="#342A78"
+                  android:fillAlpha="0.65"
+                  android:pathData="M 54,23 A 31,31 0 1 0 54,85 A 31,31 0 1 0 54,23 Z" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_foreground.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+
+              <!-- Phone Body Peeking Out of Pocket -->
+              <path
+                  android:fillColor="#EFEAFF"
+                  android:pathData="M 44.5,26 H 63.5 A 4.5,4.5 0 0 1 68,30.5 V 54 H 40 V 30.5 A 4.5,4.5 0 0 1 44.5,26 Z" />
+
+              <!-- Dark Off-State Phone Screen -->
+              <path
+                  android:fillColor="#14102A"
+                  android:pathData="M 45,29.5 H 63 A 2,2 0 0 1 65,31.5 V 51 H 43 V 31.5 A 2,2 0 0 1 45,29.5 Z" />
+
+              <!-- Glowing Proximity Sensor Dot -->
+              <path
+                  android:fillColor="#5CE1E6"
+                  android:pathData="M 54,32.5 A 1.5,1.5 0 1 0 54,35.5 A 1.5,1.5 0 1 0 54,32.5 Z" />
+
+              <!-- Proximity Sensor Waves -->
+              <path
+                  android:pathData="M 50.5,38.2 A 5.2,5.2 0 0 0 57.5,38.2"
+                  android:strokeColor="#5CE1E6"
+                  android:strokeWidth="1.7"
+                  android:strokeLineCap="round" />
+
+              <path
+                  android:pathData="M 48.2,41.8 A 8.5,8.5 0 0 0 59.8,41.8"
+                  android:strokeColor="#A5F3FC"
+                  android:strokeAlpha="0.8"
+                  android:strokeWidth="1.6"
+                  android:strokeLineCap="round" />
+
+              <!-- Soft Drop Shadow Under Pocket Lip -->
+              <path
+                  android:fillColor="#0D0A1F"
+                  android:fillAlpha="0.45"
+                  android:pathData="M 36,51 H 72 A 3,3 0 0 1 75,54 V 66.5 A 6,6 0 0 1 72.2,71.6 L 56.8,81.2 A 5.2,5.2 0 0 1 51.2,81.2 L 35.8,71.6 A 6,6 0 0 1 33,66.5 V 54 A 3,3 0 0 1 36,51 Z" />
+
+              <!-- Main Pocket Silhouette -->
+              <path
+                  android:fillColor="#7C6BF2"
+                  android:pathData="M 36,49 H 72 A 3,3 0 0 1 75,52 V 64.5 A 6,6 0 0 1 72.2,69.6 L 56.8,79.2 A 5.2,5.2 0 0 1 51.2,79.2 L 35.8,69.6 A 6,6 0 0 1 33,64.5 V 52 A 3,3 0 0 1 36,49 Z" />
+
+              <!-- Pocket Top Seam Accent -->
+              <path
+                  android:pathData="M 36.5,53 H 71.5"
+                  android:strokeColor="#B4A8FF"
+                  android:strokeAlpha="0.7"
+                  android:strokeWidth="1.5"
+                  android:strokeLineCap="round" />
+
+              <!-- Power / Screen-Off Symbol on Pocket -->
+              <path
+                  android:pathData="M 58.2,61.2 A 6.4,6.4 0 1 1 49.8,61.2"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.5"
+                  android:strokeLineCap="round" />
+
+              <path
+                  android:pathData="M 54,58.5 V 64.5"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.5"
+                  android:strokeLineCap="round" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_monochrome.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+
+              <!-- Phone Top Outline -->
+              <path
+                  android:pathData="M 41,48 V 31 A 4,4 0 0 1 45,27 H 63 A 4,4 0 0 1 67,31 V 48"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="3.2"
+                  android:strokeLineCap="round"
+                  android:strokeLineJoin="round" />
+
+              <!-- Sensor Dot & Wave -->
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M 54,32.5 A 1.8,1.8 0 1 0 54,36.1 A 1.8,1.8 0 1 0 54,32.5 Z" />
+
+              <path
+                  android:pathData="M 49.5,39.5 A 6.5,6.5 0 0 0 58.5,39.5"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.4"
+                  android:strokeLineCap="round" />
+
+              <!-- Pocket Outline -->
+              <path
+                  android:pathData="M 36,49 H 72 A 3,3 0 0 1 75,52 V 64.5 A 6,6 0 0 1 72.2,69.6 L 56.8,79.2 A 5.2,5.2 0 0 1 51.2,79.2 L 35.8,69.6 A 6,6 0 0 1 33,64.5 V 52 A 3,3 0 0 1 36,49 Z"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="3.4"
+                  android:strokeLineJoin="round" />
+
+              <!-- Power Symbol -->
+              <path
+                  android:pathData="M 58.2,61.2 A 6.4,6.4 0 1 1 49.8,61.2"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="3.0"
+                  android:strokeLineCap="round" />
+
+              <path
+                  android:pathData="M 54,58.2 V 64.5"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="3.0"
+                  android:strokeLineCap="round" />
+          </vector>
+          EOF
+
+          # --- Custom Status Bar & Quick Settings Tile Icon (24dp Monochrome) ---
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_pocket_status.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+
+              <!-- Phone Top Peeking Above Pocket -->
+              <path
+                  android:pathData="M 7.5,9.5 V 4.8 A 1.8,1.8 0 0 1 9.3,3 H 14.7 A 1.8,1.8 0 0 1 16.5,4.8 V 9.5"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="1.8"
+                  android:strokeLineCap="round"
+                  android:strokeLineJoin="round" />
+
+              <!-- Sensor Dot -->
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M 12,5.2 A 1.1,1.1 0 1 0 12,7.4 A 1.1,1.1 0 1 0 12,5.2 Z" />
+
+              <!-- Pocket Outline -->
+              <path
+                  android:pathData="M 5.5,10 H 18.5 A 1.2,1.2 0 0 1 19.7,11.2 V 15.4 A 2.4,2.4 0 0 1 18.6,17.4 L 13.1,20.8 A 2,2 0 0 1 10.9,20.8 L 5.4,17.4 A 2.4,2.4 0 0 1 4.3,15.4 V 11.2 A 1.2,1.2 0 0 1 5.5,10 Z"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="1.9"
+                  android:strokeLineJoin="round" />
+
+              <!-- Mini Power Symbol Inside Pocket -->
+              <path
+                  android:pathData="M 13.8,14.1 A 2.4,2.4 0 1 1 10.2,14.1"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="1.6"
+                  android:strokeLineCap="round" />
+
+              <path
+                  android:pathData="M 12,12.8 V 15.4"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="1.6"
+                  android:strokeLineCap="round" />
+          </vector>
+          EOF
+
+          # --- Adaptive Icon Definitions (Android 8.0+ / API 26+) ---
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+              <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+              <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+          </adaptive-icon>
+          EOF
+
+          # --- Legacy Vector Fallback Icons (Android 5.0 - 7.1 / API 21 - 25) ---
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="48dp"
+              android:height="48dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+
+              <path
+                  android:fillColor="#1E1848"
+                  android:pathData="M 28,12 H 80 A 16,16 0 0 1 96,28 V 80 A 16,16 0 0 1 80,96 H 28 A 16,16 0 0 1 12,80 V 28 A 16,16 0 0 1 28,12 Z" />
+
+              <path
+                  android:fillColor="#EFEAFF"
+                  android:pathData="M 44.5,24 H 63.5 A 4.5,4.5 0 0 1 68,28.5 V 52 H 40 V 28.5 A 4.5,4.5 0 0 1 44.5,24 Z" />
+
+              <path
+                  android:fillColor="#14102A"
+                  android:pathData="M 45,27.5 H 63 A 2,2 0 0 1 65,29.5 V 49 H 43 V 29.5 A 2,2 0 0 1 45,27.5 Z" />
+
+              <path
+                  android:fillColor="#5CE1E6"
+                  android:pathData="M 54,30.5 A 1.6,1.6 0 1 0 54,33.7 A 1.6,1.6 0 1 0 54,30.5 Z" />
+
+              <path
+                  android:pathData="M 50.5,36.5 A 5.2,5.2 0 0 0 57.5,36.5"
+                  android:strokeColor="#5CE1E6"
+                  android:strokeWidth="1.8"
+                  android:strokeLineCap="round" />
+
+              <path
+                  android:fillColor="#7C6BF2"
+                  android:pathData="M 34,48 H 74 A 3.5,3.5 0 0 1 77.5,51.5 V 65 A 6.5,6.5 0 0 1 74.5,70.5 L 57,81 A 5.5,5.5 0 0 1 51,81 L 33.5,70.5 A 6.5,6.5 0 0 1 30.5,65 V 51.5 A 3.5,3.5 0 0 1 34,48 Z" />
+
+              <path
+                  android:pathData="M 58.5,61 A 6.8,6.8 0 1 1 49.5,61"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.8"
+                  android:strokeLineCap="round" />
+
+              <path
+                  android:pathData="M 54,58 V 64.5"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.8"
+                  android:strokeLineCap="round" />
+          </vector>
+          EOF
+
+          cp app/src/main/res/mipmap-anydpi/ic_launcher.xml app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
+
+          # --- App Manifest ---
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -108,7 +377,8 @@ jobs:
 
               <application
                   android:allowBackup="true"
-                  android:icon="@android:drawable/ic_lock_idle_lock"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
                   android:label="PocketGuard"
                   android:supportsRtl="true"
                   android:theme="@style/Theme.Material3.DayNight.NoActionBar">
@@ -144,7 +414,7 @@ jobs:
                   <service
                       android:name=".PocketTileService"
                       android:exported="true"
-                      android:icon="@android:drawable/ic_lock_idle_lock"
+                      android:icon="@drawable/ic_pocket_status"
                       android:label="Pocket Mode"
                       android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
                       <intent-filter>
@@ -263,7 +533,7 @@ jobs:
                   )
 
                   val notification = NotificationCompat.Builder(context, channelId)
-                      .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                      .setSmallIcon(R.drawable.ic_pocket_status)
                       .setContentTitle("Resume PocketGuard")
                       .setContentText("Tap to re-enable Pocket Mode after reboot.")
                       .setAutoCancel(true)
@@ -700,7 +970,7 @@ jobs:
                   }
 
                   return NotificationCompat.Builder(this, CHANNEL_ID)
-                      .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                      .setSmallIcon(R.drawable.ic_pocket_status)
                       .setContentTitle("PocketGuard is ON ($delayLabel)")
                       .setContentText("Screen turns off in pocket • Background tasks stay active")
                       .setOngoing(true)
@@ -759,7 +1029,8 @@ jobs:
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:orientation="vertical">
+                  android:orientation="vertical"
+                  android:paddingBottom="24dp">
 
                   <TextView
                       android:layout_width="wrap_content"
